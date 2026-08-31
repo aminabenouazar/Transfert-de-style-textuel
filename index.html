@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRANSFORM SAM — Text Transformer</title>
+    <meta name="description" content="Professional AI-powered text style transformation for any audience.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-from: #faf7f2;
+            --bg-to: #f2ead8;
+            --surface: rgba(255, 253, 248, 0.80);
+            --surface-2: rgba(255, 253, 248, 0.60);
+            --border: rgba(26, 48, 87, 0.13);
+            --border-focus: #1a3057;
+            --text: #0f1e38;
+            --text-muted: #5a6a82;
+            --text-dim: #7a96be;
+            --accent: #1a3057;
+            --accent-2: #1e3d70;
+            --btn-active: linear-gradient(135deg, #1a3057 0%, #1e3d70 100%);
+            --btn-active-text: #ffffff;
+            --shadow-sm: 0 2px 12px rgba(26, 48, 87, 0.10);
+            --shadow-md: 0 8px 32px rgba(26, 48, 87, 0.13);
+            --radius: 14px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-from) 0%, var(--bg-to) 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Animated background orbs ── */
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::before {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(26, 48, 87, 0.10) 0%, transparent 70%);
+            top: -100px;
+            left: -100px;
+            animation: orb1 12s ease-in-out infinite alternate;
+        }
+
+        body::after {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(210, 180, 130, 0.25) 0%, transparent 70%);
+            bottom: -80px;
+            right: -80px;
+            animation: orb2 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes orb1 {
+            from {
+                transform: translate(0, 0) scale(1);
+            }
+
+            to {
+                transform: translate(60px, 40px) scale(1.12);
+            }
+        }
+
+        @keyframes orb2 {
+            from {
+                transform: translate(0, 0) scale(1);
+            }
+
+            to {
+                transform: translate(-50px, -30px) scale(1.1);
+            }
+        }
+
+        /* ── Top bar ── */
+        header {
+            position: relative;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.6);
+            padding: 0 2.5rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #1a3057, #1e3d70);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo span {
+            -webkit-text-fill-color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .badge {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #1a3057;
+            border: 1px solid rgba(26, 48, 87, 0.25);
+            background: rgba(26, 48, 87, 0.06);
+            padding: 0.28rem 0.75rem;
+            border-radius: 20px;
+        }
+
+        /* ── Main layout ── */
+        main {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1.5rem;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 780px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 24px;
+            padding: 2.5rem 2.8rem;
+            box-shadow: var(--shadow-md), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+            backdrop-filter: blur(20px);
+        }
+
+        /* ── Page title ── */
+        .page-title {
+            margin-bottom: 2.2rem;
+        }
+
+        .page-title h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            color: var(--text);
+            line-height: 1.15;
+        }
+
+        .page-title h1 em {
+            font-style: normal;
+            background: linear-gradient(135deg, #1a3057 0%, #1e3d70 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-title p {
+            margin-top: 0.55rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        /* ── Section label ── */
+        .label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #1a3057;
+            margin-bottom: 0.65rem;
+        }
+
+        /* ── Input ── */
+        .field {
+            margin-bottom: 1.6rem;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(255, 253, 248, 0.9);
+            border: 1.5px solid rgba(26, 48, 87, 0.18);
+            color: var(--text);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 400;
+            line-height: 1.65;
+            resize: vertical;
+            min-height: 160px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 1px 4px rgba(26, 48, 87, 0.06);
+        }
+
+        textarea::placeholder {
+            color: #a0b4cc;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #1a3057;
+            box-shadow: 0 0 0 3px rgba(26, 48, 87, 0.10);
+        }
+
+        /* ── Style selector ── */
+        .style-row {
+            display: flex;
+            gap: 0.6rem;
+            margin-bottom: 1.6rem;
+            flex-wrap: wrap;
+        }
+
+        .style-btn {
+            background: rgba(255, 253, 248, 0.9);
+            border: 1.5px solid rgba(26, 48, 87, 0.18);
+            color: var(--text-muted);
+            padding: 0.55rem 1.25rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.01em;
+            transition: all 0.18s ease;
+            box-shadow: 0 1px 3px rgba(26, 48, 87, 0.06);
+        }
+
+        .style-btn:hover {
+            border-color: #1a3057;
+            color: #1a3057;
+            background: rgba(26, 48, 87, 0.06);
+            transform: translateY(-1px);
+        }
+
+        .style-btn.active {
+            background: linear-gradient(135deg, #1a3057 0%, #1e3d70 100%);
+            border-color: transparent;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(26, 48, 87, 0.30);
+            transform: translateY(-1px);
+        }
+
+        /* ── Transform button ── */
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #1a3057 0%, #1e3d70 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 0.9rem 1.5rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            transition: opacity 0.2s, transform 0.18s, box-shadow 0.2s;
+            box-shadow: 0 4px 18px rgba(26, 48, 87, 0.30);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            opacity: 0.92;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(26, 48, 87, 0.40);
+        }
+
+        .submit-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ── Spinner ── */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Divider ── */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(26, 48, 87, 0.18), transparent);
+            margin: 2rem 0;
+        }
+
+        /* ── Result ── */
+        .result-section {
+            display: none;
+            animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .result-section.visible {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.65rem;
+        }
+
+        .copy-btn {
+            background: rgba(26, 48, 87, 0.07);
+            border: 1px solid rgba(26, 48, 87, 0.22);
+            color: #1a3057;
+            border-radius: 6px;
+            padding: 0.32rem 0.8rem;
+            font-size: 0.75rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .copy-btn:hover {
+            background: #1a3057;
+            color: #ffffff;
+            border-color: #1a3057;
+        }
+
+        .result-box {
+            background: rgba(255, 253, 248, 0.95);
+            border: 1.5px solid rgba(26, 48, 87, 0.14);
+            border-radius: 12px;
+            padding: 1.3rem 1.2rem;
+            font-size: 0.95rem;
+            line-height: 1.75;
+            color: var(--text);
+            white-space: pre-wrap;
+            box-shadow: 0 2px 8px rgba(26, 48, 87, 0.06);
+        }
+
+        /* ── Error ── */
+        .error-box {
+            display: none;
+            margin-top: 1rem;
+            background: rgba(254, 242, 242, 0.9);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 10px;
+            padding: 0.9rem 1rem;
+            font-size: 0.85rem;
+            color: #dc2626;
+        }
+
+        /* ── Footer ── */
+        footer {
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid rgba(26, 48, 87, 0.10);
+            backdrop-filter: blur(10px);
+            background: rgba(250, 247, 242, 0.6);
+            padding: 1rem 2.5rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            .card {
+                padding: 1.8rem 1.4rem;
+            }
+
+            .page-title h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">TRANSFORM SAM </div>
+        <div class="badge">Text Transformation</div>
+    </header>
+
+    <main>
+        <div class="card">
+
+            <div class="page-title">
+                <h1>Transform your <em>message.</em></h1>
+                <p>Adapt any text for a different audience — instantly, powered by AI.</p>
+            </div>
+
+            <!-- Input -->
+            <div class="field">
+                <div class="label">Input</div>
+                <textarea id="inputText" placeholder="Paste or type the text you want to transform…"></textarea>
+            </div>
+
+            <!-- Style selector -->
+            <div class="field">
+                <div class="label">Target Audience</div>
+                <div class="style-row">
+                    <button class="style-btn active" data-style="client">Client</button>
+                    <button class="style-btn" data-style="developer">Developer</button>
+                    <button class="style-btn" data-style="executive">Executive</button>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <button id="transformBtn" class="submit-btn">
+                <span id="btnText">Transform Text</span>
+                <div class="spinner" id="spinner"></div>
+            </button>
+
+            <div id="errorBox" class="error-box"></div>
+
+            <!-- Result -->
+            <div class="divider" id="divider" style="display:none;"></div>
+
+            <div class="result-section" id="resultSection">
+                <div class="result-header">
+                    <div class="label" id="resultLabel">Result</div>
+                    <button class="copy-btn" id="copyBtn">Copy</button>
+                </div>
+                <div class="result-box" id="resultContent"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        Powered by FLAN-T5 fine-tuned model &mdash; running locally
+    </footer>
+
+    <script>
+        const styleBtns = document.querySelectorAll('.style-btn');
+        const transformBtn = document.getElementById('transformBtn');
+        const inputText = document.getElementById('inputText');
+        const spinner = document.getElementById('spinner');
+        const btnText = document.getElementById('btnText');
+        const errorBox = document.getElementById('errorBox');
+        const resultSection = document.getElementById('resultSection');
+        const resultContent = document.getElementById('resultContent');
+        const resultLabel = document.getElementById('resultLabel');
+        const divider = document.getElementById('divider');
+        const copyBtn = document.getElementById('copyBtn');
+
+        let currentStyle = 'client';
+
+        // Style selection
+        styleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                styleBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentStyle = btn.dataset.style;
+            });
+        });
+
+        // Copy button
+        copyBtn.addEventListener('click', () => {
+            const text = resultContent.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => copyBtn.textContent = 'Copy', 2000);
+            });
+        });
+
+        // Transform
+        transformBtn.addEventListener('click', async () => {
+            const text = inputText.value.trim();
+            if (!text) {
+                errorBox.textContent = 'Please enter some text before transforming.';
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            // Reset UI
+            errorBox.style.display = 'none';
+            transformBtn.disabled = true;
+            btnText.textContent = 'Transforming…';
+            spinner.style.display = 'block';
+            resultSection.classList.remove('visible');
+            divider.style.display = 'none';
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, style: currentStyle })
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || 'Transformation failed.');
+                }
+
+                const data = await response.json();
+                const styleName = currentStyle.charAt(0).toUpperCase() + currentStyle.slice(1);
+                resultLabel.textContent = `Result — ${styleName} Style`;
+                resultContent.textContent = data.result;
+                divider.style.display = 'block';
+                resultSection.classList.add('visible');
+
+            } catch (err) {
+                errorBox.textContent = `Error: ${err.message}`;
+                errorBox.style.display = 'block';
+            } finally {
+                transformBtn.disabled = false;
+                btnText.textContent = 'Transform Text';
+                spinner.style.display = 'none';
+            }
+        });
+    </script>
+
+</body>
+
+</html>

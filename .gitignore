@@ -1,0 +1,21 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Logs
+output.log
+*.log
+
+# IDE settings
+.vscode/
+.idea/
+
+# Large Model Weights (Excluded due to disk space & GitHub 100MB limit)
+flan-t5-style-translator-final/model.safetensors
